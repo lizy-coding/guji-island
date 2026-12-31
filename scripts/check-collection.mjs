@@ -4,6 +4,7 @@ import { checkAutomatic } from "./check-automatic.mjs";
 import { checkPool } from "./check-model-pool.mjs";
 import { checkSleep } from "./check-model-sleep.mjs";
 import { checkBatches } from "./check-batches.mjs";
+import { checkGarden } from "./check-garden.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createServer } from "vite";
@@ -35,6 +36,7 @@ try {
   for (const invalid of [undefined, null, 0, "Auto", "toString"]) assert.equal(isQuality(invalid), false);
   assert.deepEqual(Object.keys(QUALITY_PRESETS), [Quality.High, Quality.Low]);
   checkBatches((await use("art/batches")).IslandBatches);
+  checkGarden(await use("art/garden"));
   assert.equal(isQuality("auto") && isQuality("low") && !isQuality("ultra"), true);
   assert.equal(pixelRatioFor("high", 3), QUALITY_PRESETS.high.pixelRatio);
   assert.equal(pixelRatioFor("low", 3), 1);
