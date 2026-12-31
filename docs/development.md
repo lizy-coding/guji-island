@@ -46,6 +46,22 @@
 
 在独立端口打开轻量版首页后，使用临时浏览器档案运行 `playwright-cli run-code --filename=scripts/check-game-ui.js`。[游戏页检查](../scripts/check-game-ui.js)覆盖桌面、横屏手机、竖屏手机和窄窗口，验证打开侧栏后画布仍铺满窗口、操作控件不重叠、进入与退出沉浸模式的按钮位置一致，以及提示气泡可通过 Esc 关闭。
 
+### 按钮与开关
+
+按操作的用途选择入口。同一文件可以同时包含两类视图，例如 Worlds 的「保存此刻」是功能操作，「性能监测」是配置项。
+
+| 视图 | 从 src/ui/ 下导入 | 适用场景 |
+| --- | --- | --- |
+| 功能 | [primitives/functional](../src/ui/primitives/functional.ts) 的 `Button`、`Switch` | 时光、造物、法则、天气、学习、拍照和录制等操作 |
+| 配置 | [primitives/configuration](../src/ui/primitives/configuration.ts) 的 `SettingsButton`、`SettingsSwitch` | 偏好、声音管理入口及世界数据管理 |
+
+两个入口共用同一套基础实现，保留现有容器样式。控件只渲染原生按钮并报告操作。业务页负责世界指令、保存、权限和确认流程。
+
+- 普通操作不重复拼装 `button.action`。主操作使用默认样式，次操作传 `variant="pale"`，危险操作传 `variant="danger"`，整行传 `wide`。局部布局可传 `className`。默认 `type="button"`，提交表单时显式使用 `type="submit"`。
+- 二态开关传入 `label`、`checked`、`onCheckedChange(next)`，按需传 `disabled` 和 `aria-describedby`。调用方决定是否应用下一状态，控件不自行修改状态。
+- 图标工具栏仍用 `Btn`。下载链接、表单专用按钮、分段选择、标签页及复选框保留原有语义。示例与评审资源不进入业务页面或生产构建。
+- 在独立本机端口用临时档案运行 [控件回归](../scripts/check-ui-primitives.js)，核对两类视图的键盘、焦点、禁用及状态恢复。
+
 ### 造物休眠、静态造型和异常
 
 - 主场景隐藏造物时停止派发动画帧，保留已经创建的动画上下文。重新显示时以当前时间和实体状态更新，不补跑隐藏期间的调用。逐次累积状态的脚本会暂停累积。回放沿用独立的逐帧时序。进入世界时尚未显示的隐藏造物延迟到显示时加载。备份导入和新造物的安全校验仍然执行。
