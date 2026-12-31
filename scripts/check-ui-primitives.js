@@ -9,7 +9,7 @@ async (page) => {
     if (key) await control.press(key);
     else await control.click();
     if ((await control.getAttribute("aria-checked")) !== String(before === "false"))
-      throw Error("Switch did not toggle exactly once");
+      throw Error("Switch did not reach the expected checked state");
     if (key && !(await control.evaluate((el) => el === document.activeElement)))
       throw Error("Switch lost keyboard focus");
   }

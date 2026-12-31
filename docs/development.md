@@ -62,6 +62,15 @@
 - 图标工具栏仍用 `Btn`。下载链接、表单专用按钮、分段选择、标签页及复选框保留原有语义。示例与评审资源不进入业务页面或生产构建。
 - 在独立本机端口用临时档案运行 [控件回归](../scripts/check-ui-primitives.js)，核对两类视图的键盘、焦点、禁用及状态恢复。
 
+在仓库根目录使用临时 Playwright 会话运行[表单回归](../scripts/check-ui-form.js)。它会在独立空白页统计回调，检查禁用开关、受控值、默认按钮不提交及显式提交。测试产物仅写入被忽略的 `checks/`，不放入游戏构建目录。
+
+```sh
+pnpm exec esbuild scripts/ui-primitives.fixture.tsx --bundle --jsx=automatic --outfile=checks/ui-primitives.fixture.js
+playwright-cli -s=guji-form open about:blank
+playwright-cli -s=guji-form run-code --filename=scripts/check-ui-form.js
+playwright-cli -s=guji-form close
+```
+
 ### 造物休眠、静态造型和异常
 
 - 主场景隐藏造物时停止派发动画帧，保留已经创建的动画上下文。重新显示时以当前时间和实体状态更新，不补跑隐藏期间的调用。逐次累积状态的脚本会暂停累积。回放沿用独立的逐帧时序。进入世界时尚未显示的隐藏造物延迟到显示时加载。备份导入和新造物的安全校验仍然执行。
