@@ -48,28 +48,7 @@
 
 ### 按钮与开关
 
-按操作的用途选择入口。同一文件可以同时包含两类视图，例如 Worlds 的「保存此刻」是功能操作，「性能监测」是配置项。
-
-| 视图 | 从 src/ui/ 下导入 | 适用场景 |
-| --- | --- | --- |
-| 功能 | [primitives/functional](../src/ui/primitives/functional.ts) 的 `Button`、`Switch` | 时光、造物、法则、天气、学习、拍照和录制等操作 |
-| 配置 | [primitives/configuration](../src/ui/primitives/configuration.ts) 的 `SettingsButton`、`SettingsSwitch` | 偏好、声音管理入口及世界数据管理 |
-
-两个入口共用同一套基础实现，保留现有容器样式。控件只渲染原生按钮并报告操作。业务页负责世界指令、保存、权限和确认流程。
-
-- 普通操作不重复拼装 `button.action`。主操作使用默认样式，次操作传 `variant="pale"`，危险操作传 `variant="danger"`，整行传 `wide`。局部布局可传 `className`。默认 `type="button"`，提交表单时显式使用 `type="submit"`。
-- 二态开关传入 `label`、`checked`、`onCheckedChange(next)`，按需传 `disabled` 和 `aria-describedby`。调用方决定是否应用下一状态，控件不自行修改状态。
-- 图标工具栏仍用 `Btn`。下载链接、表单专用按钮、分段选择、标签页及复选框保留原有语义。示例与评审资源不进入业务页面或生产构建。
-- 在独立本机端口用临时档案运行 [控件回归](../scripts/check-ui-primitives.js)，核对两类视图的键盘、焦点、禁用及状态恢复。
-
-在仓库根目录使用临时 Playwright 会话运行[表单回归](../scripts/check-ui-form.js)。它会在独立空白页统计回调，检查禁用开关、受控值、默认按钮不提交及显式提交。测试产物仅写入被忽略的 `checks/`，不放入游戏构建目录。
-
-```sh
-pnpm exec esbuild scripts/ui-primitives.fixture.tsx --bundle --jsx=automatic --outfile=checks/ui-primitives.fixture.js
-playwright-cli -s=guji-form open about:blank
-playwright-cli -s=guji-form run-code --filename=scripts/check-ui-form.js
-playwright-cli -s=guji-form close
-```
+[组件规则与回归命令](ui-components.yaml)按操作选择入口。例如 Worlds 的「保存此刻」用 functional，「性能监测」用 configuration。
 
 ### 造物休眠、静态造型和异常
 
