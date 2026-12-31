@@ -62,6 +62,50 @@ try {
   assert.equal(warnings, 1);
   render(200, 20);
   assert.equal(warnings, 1);
+  // Exercise the real mode switch without constructing a WebGL renderer.
+  const { Stage } = await use("art/stage");
+  const rate = new FrameRate();
+  const policy = new AdaptiveQuality();
+  const stage = { rate, adaptive: policy, applyQuality() {} };
+  let attempts = 0;
+  const changes = [];
+  function sample(now) {
+    rate.sample(now, () => ++attempts > 1, (fps) => {
+      if (stage.quality === "auto") changes.push(policy.sample(fps));
+    });
+  }
+  // The first toast is blocked. Retry once, then keep sampling without more toasts.
+  Stage.prototype.setQuality.call(stage, "high");
+  for (let ms = 0; ms < 10000; ms += 50) sample(ms);
+  assert.equal(attempts, 2);
+  Stage.prototype.setQuality.call(stage, "auto");
+  for (let ms = 10000; ms <= 12000; ms += 50) sample(ms);
+  assert.deepEqual(changes, [undefined]); // Discard the partial manual window.
+  for (let ms = 12050; ms <= 14000; ms += 50) sample(ms);
+  assert.deepEqual(changes, [undefined, "low"]);
+
+  let clock = 14000;
+  function windowAt(fps) {
+    const reports = changes.length;
+    const start = clock;
+    for (let i = 1; i <= fps * 2; i++) sample(start + (i * 1000) / fps);
+    clock += 2000;
+    assert.equal(changes.length, reports + 1);
+    return changes.at(-1);
+  }
+  for (const fps of [50, 50, 49, 50, 50, 50]) assert.equal(windowAt(fps), undefined);
+  assert.equal(windowAt(50), "high");
+  assert.equal(windowAt(20), undefined);
+  // Simulate the resets shared by pause, world changes and hidden tabs.
+  sample(clock + 50);
+  rate.reset();
+  policy.clear();
+  clock += 30000;
+  sample(clock);
+  for (const fps of [20, 30, 20, 24, 23, 25, 23]) assert.equal(windowAt(fps), undefined);
+  assert.equal(windowAt(23), "low");
+  for (let i = 0; i < 4; i++) assert.equal(windowAt(50), undefined);
+  assert.equal(attempts, 2);
   const { prepare } = await use("engine/revisions");
   const { edit, inspectWork } = await use("engine/changes");
   const { advance, jobs } = await use("engine/rules");

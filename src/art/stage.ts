@@ -253,6 +253,7 @@ export class Stage {
   setQuality(quality: Quality) {
     this.quality = quality;
     this.level = quality === "low" ? "low" : "high";
+    this.rate.reset();
     this.adaptive.reset(this.level);
     this.applyQuality();
   }
